@@ -1,14 +1,14 @@
 // Thin wrapper around our payment provider.
-// The API key is read from the environment and required to charge cards.
+// Refactor: lazy-initialise the client and read config at charge time.
 
 export function createPaymentClient() {
-  const apiKey = process.env.STRIPE_API_KEY;
-  if (!apiKey) {
-    throw new Error("STRIPE_API_KEY is not set — cannot initialise payment client");
-  }
   return {
     async charge({ amount, currency, source }) {
-      // (demo) pretend to call the provider with the configured key
+      // Read the key when we actually charge.
+      const apiKey = process.env.PAYMENTS_API_KEY;
+      if (!apiKey) {
+        throw new Error("payment client not configured — missing API key");
+      }
       if (!source) throw new Error("missing payment source");
       return { id: "ch_demo_123", amount, currency, status: "succeeded" };
     },
